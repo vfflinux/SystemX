@@ -1,59 +1,132 @@
 # SystemX — Sistema de Gestão de Biblioteca
 
-Aplicação web desenvolvida em **Java 21**, **HTML5**, **CSS3** e **JavaScript** puro (sem dependências externas), seguindo os casos de uso **UC01 a UC16**, o layout do Dashboard e a paleta oficial do projeto (`#2C3639`, `#3F4E4F`, `#A27B5C`, `#DCD7C9`).
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6)
+![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E)
+![Docker](https://img.shields.io/badge/Docker-supported-2496ED)
 
-## Como executar
+Protótipo de um sistema web de gerenciamento de biblioteca desenvolvido pelo squad **SystemX** para a disciplina de **Projeto e Engenharia de Software**.
+
+A aplicação reúne operações de acervo, leitores, empréstimos e funcionários, com autenticação e permissões por perfil.
+
+## Demonstração
+
+- **Aplicação web:** https://sistem-x.vercel.app/
+- **API:** https://systemx-yk02.onrender.com
+- **Health check:** https://systemx-yk02.onrender.com/api/health
+
+## Funcionalidades
+
+- **Autenticação e perfis:** administrador, funcionário e visualizador (somente leitura).
+- **Leitores:** cadastro, consulta, edição e desativação segura.
+- **Livros e acervo:** cadastro e manutenção dos livros, com controle de exemplares disponíveis, emprestados e danificados.
+- **Empréstimos:** registro, consulta por status, cancelamento antes da retirada, devolução e histórico por leitor.
+- **Renovação:** uma prorrogação de 14 dias, permitida antes do vencimento.
+- **Condição dos exemplares:** registro de danos, reparos e supervisão administrativa.
+- **Funcionários:** gestão de contas internas, restrita ao administrador.
+
+As regras incluem prazo padrão de 14 dias e limite de três empréstimos simultâneos por leitor.
+
+## Tecnologias
+
+- Backend: **Java 21**
+- Interface: **HTML5, CSS3 e JavaScript** sem frameworks
+- Persistência atual: arquivo JSON local
+- Modelagem relacional documentada: **MySQL** (`database/schema.sql`)
+- Deploy: Docker, Render e Vercel
+
+## Como executar localmente
+
+### Pré-requisitos
+
+- JDK 21
+- Bash
+
+### 1. Clone o repositório
+
+```bash
+git clone https://github.com/vfflinux/SystemX.git
+cd SystemX
+```
+
+### 2. Configure as credenciais
+
+Copie o modelo de variáveis de ambiente e edite os valores:
+
+```bash
+cp .env.example .env
+```
+
+O arquivo `.env.example` contém as variáveis para os perfis administrador, funcionário e visualizador. Use senhas próprias e não compartilhe nem versione credenciais reais.
+
+### 3. Compile e inicie o servidor
 
 ```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-Acesse no navegador: **http://localhost:8080**
+O servidor inicia por padrão na porta **8080**. Para escolher outra porta:
 
-*(Opcional: informe outra porta, por exemplo `./run.sh 9090`.)*
+```bash
+./run.sh 9090
+```
 
-## Configuração de Credenciais (`.env`)
+Acesse a aplicação em http://localhost:8080 (ou na porta escolhida) e o health check em `/api/health`.
 
-As contas iniciais (Administrador, Funcionário e Somente Visualização) são carregadas automaticamente do arquivo `.env` na raiz do projeto (veja o modelo em `.env.example`).
+## Executar com Docker
 
-| Perfil | Variáveis no `.env` | Permissão |
-|---|---|---|
-| **Administrador** | `ADMIN_EMAIL` / `ADMIN_SENHA` | Acesso total (inclui gestão de funcionários e supervisão) |
-| **Funcionário** | `FUNCIONARIO_EMAIL` / `FUNCIONARIO_SENHA` | Operações de livros, leitores e empréstimos |
-| **Somente Visualização** | `VISUALIZADOR_EMAIL` / `VISUALIZADOR_SENHA` | Apenas consulta (sem permissão para criar, editar ou alterar) |
+Com Docker instalado e o arquivo `.env` configurado:
 
-## Casos de Uso Implementados (UC01–UC16)
+```bash
+docker build -t systemx-biblioteca .
+docker run --rm -p 8080:8080 --env-file .env systemx-biblioteca
+```
 
-- **UC01 — Autenticar no sistema:** Login com sessão autenticada e controle de acesso por perfil (RBAC: Funcionário / Administrador).
-- **UC02–UC05 — Leitores (`Usuários`):** Cadastro completo (nome, endereço, CPF, telefone, e-mail), edição, consulta e desativação segura (bloqueada se houver empréstimo ativo ou pendência, preservando o histórico).
-- **UC06–UC09 — Livros (`Livros & Acervo`):** Cadastro (título, autor, editora, ISBN, ano, categoria, quantidade), edição, consulta com disponibilidade quantitativa e desativação segura (bloqueada se houver empréstimo ativo).
-- **UC10 — Registrar empréstimo:** Verifica elegibilidade, pendências, limite de **3 empréstimos simultâneos**, disponibilidade e aplica prazo padrão de **14 dias**.
-- **UC11 — Cancelar empréstimo:** Permitido somente enquanto o empréstimo estiver em `Aguardando Retirada` (antes da retirada física do livro).
-- **UC12 — Registrar devolução:** Avaliação obrigatória da condição do exemplar (`Boas condições` retorna ao estoque disponível; `Danificado` separa para manutenção).
-- **UC13 — Prorrogar empréstimo:** Prorrogação única de **+14 dias**, permitida apenas antes do vencimento.
-- **UC14 — Consultar empréstimos:** Filtros por status (`Em dia`, `Aguardando Retirada`, `Próx. Vencimento`, `Atrasados`, `Devolvidos`, `Cancelados`) e histórico por leitor.
-- **UC15 — Gerenciar condição de exemplares:** Separação de exemplares danificados, retorno ao acervo após reparo e trilha de supervisão pelo Administrador.
-- **UC16 — Gerenciar funcionários (`Configurações`):** Área exclusiva do Administrador para cadastrar, editar e desativar contas internas.
+Depois, acesse http://localhost:8080.
 
-## Deploy Online 100% em Java (Render ou Railway com Docker)
+## Estrutura do projeto
 
-O projeto inclui `Dockerfile`, `.dockerignore` e `render.yaml` prontos para hospedar o sistema inteiro (backend Java 21 + frontend HTML/CSS/JS) na nuvem:
+```text
+SystemX/
+├── src/br/com/systemx/biblioteca/
+│   ├── model/          # Entidades e enums
+│   ├── repository/     # Acesso e persistência de dados
+│   ├── service/        # Regras de negócio e autenticação
+│   ├── web/            # Servidor HTTP e endpoints da API
+│   └── Main.java       # Inicialização do backend
+├── web/
+│   ├── css/            # Estilos
+│   ├── js/             # Lógica da interface
+│   ├── index.html      # Aplicação web
+│   └── config.js       # Configuração da API
+├── database/schema.sql # Modelo relacional MySQL
+├── .env.example       # Modelo de configuração
+├── Dockerfile
+├── render.yaml
+└── run.sh
+```
 
-1. Faça `git push` para o seu repositório no GitHub.
-2. No **Render** (https://render.com) → **New +** → **Web Service** → conecte o repositório `SystemX` → selecione **Runtime: Docker** e plano **Free**.
-   - *(Ou no **Railway**: New Project → Deploy from GitHub Repo — ele detecta o `Dockerfile` automaticamente.)*
-3. Em **Environment Variables**, cadastre as variáveis do seu `.env`:
-   - `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_SENHA`
-   - `FUNCIONARIO_NOME`, `FUNCIONARIO_EMAIL`, `FUNCIONARIO_SENHA`
-   - `VISUALIZADOR_NOME`, `VISUALIZADOR_EMAIL`, `VISUALIZADOR_SENHA`
-4. Clique em **Deploy**. O servidor lê automaticamente a porta da variável `PORT` e responde em `/api/health`.
+## Persistência e banco de dados
 
-## Estrutura do Projeto
+A aplicação Java atual mantém os dados em `data/systemx-db.json`. O arquivo `database/schema.sql` documenta o modelo relacional MySQL do projeto; ele não é necessário para iniciar o protótipo.
 
-- `src/br/com/systemx/biblioteca/` — Backend Java (modelos, repositório com persistência local em `data/systemx-db.json`, serviços com todas as regras de negócio e servidor HTTP REST).
-- `web/` — Frontend em HTML5, CSS3 e JS (`index.html`, `css/styles.css`, `js/app.js`).
-- `database/schema.sql` — Script DDL MySQL alinhado à arquitetura do Relatório Executivo (2ª Parcial).
-# SystemX
+## Deploy
 
-link do programa: https://sistem-x.vercel.app/
+O repositório inclui `Dockerfile` e `render.yaml` para implantação do backend em serviços compatíveis com Docker, como o Render. Configure no ambiente de hospedagem as variáveis de credenciais listadas em `.env.example`. A interface também está publicada na Vercel.
+
+## Casos de uso
+
+| Casos | Área |
+|---|---|
+| UC01 | Autenticação e controle de acesso |
+| UC02–UC05 | Cadastro e gestão de leitores |
+| UC06–UC09 | Cadastro e gestão de livros |
+| UC10–UC14 | Empréstimos, devoluções, prorrogações e consultas |
+| UC15 | Condição e manutenção de exemplares |
+| UC16 | Gestão de funcionários |
+
+## Contexto acadêmico
+
+Projeto desenvolvido em conjunto pelo squad **SystemX** para a disciplina de **Projeto e Engenharia de Software**.
